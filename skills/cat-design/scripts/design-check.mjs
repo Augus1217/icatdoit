@@ -36,6 +36,7 @@ const HINTS = {
   'small-text': '12px 미만은 보조 정보에만, 가능하면 12px 이상으로 올린다.',
   'hangul-break': 'body에 word-break: keep-all; overflow-wrap: break-word;를 한 번 준다. anywhere를 전체에 주면 칸이 한 글자 폭까지 줄어 라벨·단추가 쪼개지니 꼭 줄어들어야 하는 칸에만 쓴다. 제목은 text-wrap: balance도 같이 준다.',
   'orphan-line': '제목에 text-wrap: balance를 주거나 문장을 줄여 마지막 줄에 한두 글자만 남지 않게 한다.',
+  'straggler': '본문 문단에 text-wrap: pretty를 적용해 마지막 줄에 단어 하나만 남지 않게 한다.',
   'align-x': '같은 묶음의 왼쪽 선을 하나로 맞춘다. 대개 형제끼리 padding·margin·border 두께가 다르거나, 테두리 없는 칸에만 안쪽 여백이 있다.',
   'align-r': '같은 묶음의 오른쪽 끝선을 맞춘다. 폭을 컨테이너 기준(100%·같은 grid 열)으로 정한다.',
   'align-top': '한 줄에 놓인 상자들은 같은 부모에서 align-items: start(또는 stretch)로 윗선을 맞추고, 개별 margin-top을 없앤다.',
@@ -84,7 +85,7 @@ const HINTS = {
   'load-failed': '경로·이름·서버 응답을 확인한다. 이 파일 없이 그려진 화면을 잰 결과다.',
   'script-error': '오류가 난 스크립트를 고친다. 화면 일부가 안 그려졌을 수 있다.',
   'http-status': '오류 화면을 일부러 검사한 것이 아니면 주소와 서버를 확인하고 다시 돌린다.',
-  'contrast-unmeasured': '그림·그라데이션 위 글자는 반투명한 어두운 막(scrim)을 깔거나 글자에 배경판을 주고, 가장 밝은 자리에서 대비를 눈으로 확인한다.',
+  'contrast-unmeasured': '글자를 가린 배너는 닫고 다시 잰다. 그림·그라데이션 위 글자는 배경과 대비가 가장 낮은 자리에서 눈으로 확인한다.',
   'screenshot-cut': '--max-height 값을 올리거나 긴 쪽을 구역별 주소로 나눠 돌린다.',
   'tool-error': '주소·서버 상태·로그인 여부를 확인하고 다시 돌린다. 검사 자체가 돌지 않은 것이지 통과한 것이 아니다.',
 };

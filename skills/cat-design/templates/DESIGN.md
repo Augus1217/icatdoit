@@ -78,7 +78,7 @@ Who uses this, how often, for how long, and what the screen must make fast. Two 
 
 ## Typography
 
-Pretendard first (a Korean family) for everything; weight and size carry hierarchy. Body 16px at 1.7, 30 to 45 Korean characters per line, `word-break: keep-all; overflow-wrap: break-word` on `body`, no letter-spacing on Korean body text, `text-wrap: balance` on headings.
+Pretendard first (a Korean family) for everything; weight and size carry hierarchy. Body 16px at 1.7, 30 to 45 Korean characters per line, `word-break: keep-all; overflow-wrap: break-word` on `body`, no letter-spacing on Korean body text, `text-wrap: pretty` on paragraphs, `text-wrap: balance` on headings.
 
 ## Layout
 

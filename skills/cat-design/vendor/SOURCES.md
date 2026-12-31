@@ -31,6 +31,7 @@ No files from these two projects are bundled except their licenses. The passages
 | Copied-block row in `../references/design-digest.md`; side-by-side heading question in `../references/review-checklist.md` | `taste-skill/references/copy-voice.md`, `taste-skill/references/copy-tells.md` | `layout.md` |
 | `../references/copy-tells.md` | `taste-skill/references/copy-tells.md`, `taste-skill/references/copy-voice.md` | none |
 | Specificity and competitor-name questions in `../references/review-checklist.md` | `taste-skill/references/copy-voice.md` | `critique.md` |
+| `../scripts/measure.js`, short final lines in paragraphs, including Korean (independent implementation) | none | `straggler`, [Impeccable CLI 4.13.22](https://github.com/pbakaus/impeccable/tree/cli-v4.13.22) (engine 0.1.57, Apache-2.0) |
 
 The `ai-repeated-block` check in `../scripts/` is new code. The idea of comparing headings across pages comes from Taste Skill's `taste-skill/scripts/copy-lint.mjs`.
 
