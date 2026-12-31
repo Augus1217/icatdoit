@@ -117,6 +117,25 @@ try {
     assert.ok(!page.findings.some(f => f.rule === 'panel-text-edge' || f.rule === 'panel-empty-space'));
   });
 
+  const layered = await run([path.join(FIX, 'line-and-layer.html'), '--out', out, '--widths', '375', '--no-sheet']);
+  const matches = (rule) => layered.results[0].pages[0].findings.filter((f) => f.rule === rule);
+  const selectors = (rule) => matches(rule).flatMap((f) => f.targets.map((t) => t.sel)).sort();
+  check('an explicit break is legal but a word can still split after it', () => {
+    assert.deepEqual(selectors('hangul-break'), ['p#split']);
+    assert.equal(matches('hangul-break')[0].data.breaks, 1);
+  });
+  check('contrast belongs to the banner, image and gradient text, not the covered line', () => {
+    assert.deepEqual(selectors('contrast'), ['aside', 'p#gradient', 'p#photo']);
+  });
+  check('only the image with distorted content inside its border and padding fails', () => {
+    assert.deepEqual(selectors('image-distorted'), ['img#stretched']);
+  });
+  check('one info groups single-word paragraph endings below 25%, excluding forced lines', () => {
+    assert.deepEqual(selectors('straggler'), ['li#item', 'p#english', 'p#korean']);
+    assert.deepEqual(matches('straggler').map((f) => f.level), ['info']);
+    assert.match(matches('straggler')[0].hint, /text-wrap: pretty/);
+  });
+
   const painted = await run([path.join(FIX, 'painted.html'), '--out', out, '--widths', '375', '--no-sheet']);
   check('contrast is measured against the pixels behind the glyphs, per inline color and for placeholders', () => {
     const hit = painted.results[0].pages[0].findings.filter((f) => f.rule === 'contrast').flatMap((f) => f.targets.map((t) => t.sel.split('#').pop()));

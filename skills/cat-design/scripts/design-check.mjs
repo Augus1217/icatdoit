@@ -36,6 +36,7 @@ const HINTS = {
   'small-text': '12px 미만은 보조 정보에만, 가능하면 12px 이상으로 올린다.',
   'hangul-break': 'body에 word-break: keep-all; overflow-wrap: break-word;를 한 번 준다. anywhere를 전체에 주면 칸이 한 글자 폭까지 줄어 라벨·단추가 쪼개지니 꼭 줄어들어야 하는 칸에만 쓴다. 제목은 text-wrap: balance도 같이 준다.',
   'orphan-line': '제목에 text-wrap: balance를 주거나 문장을 줄여 마지막 줄에 한두 글자만 남지 않게 한다.',
+  'straggler': '본문 문단에 text-wrap: pretty를 적용해 마지막 줄에 단어 하나만 남지 않게 한다.',
   'align-x': '같은 묶음의 왼쪽 선을 하나로 맞춘다. 대개 형제끼리 padding·margin·border 두께가 다르거나, 테두리 없는 칸에만 안쪽 여백이 있다.',
   'align-r': '같은 묶음의 오른쪽 끝선을 맞춘다. 폭을 컨테이너 기준(100%·같은 grid 열)으로 정한다.',
   'align-top': '한 줄에 놓인 상자들은 같은 부모에서 align-items: start(또는 stretch)로 윗선을 맞추고, 개별 margin-top을 없앤다.',

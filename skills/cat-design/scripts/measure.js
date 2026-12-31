@@ -413,10 +413,13 @@ async (opts) => {
     g.drawImage(bmp, 0, 0);
     return g.getImageData(0, 0, bmp.width, bmp.height);
   })) : null;
-  function behind(rects, op) { // colors behind the glyphs in these rects -> pixel count
+  function behind(el, rects, op) { // colors behind the glyphs in these rects -> pixel count
     const found = new Map();
     if (!shots) return found;
     const [bare, inked] = shots;
+    const root = el.getRootNode(), sx = scrollX, sy = scrollY;
+    const bottom = S(el).pointerEvents === 'none' ? 0 : sy + innerHeight;
+    let covered = false;
     for (const q of rects) {
       const x0 = Math.max(0, Math.floor(q.x)), x1 = Math.min(bare.width, Math.ceil(q.r));
       const y0 = Math.max(0, Math.floor(q.y)), y1 = Math.min(bare.height, Math.ceil(q.b));
@@ -428,11 +431,17 @@ async (opts) => {
           gap = Math.max(gap, Math.abs(A[i + k] - full)); left = Math.max(left, Math.abs(M[i + k] - full));
         }
         if (gap <= 8 || left > gap / 2) continue;
+        // Both layers' glyphs turn magenta. Keep only the visible run's pixels
+        // where hit testing is available (the capture extends below the viewport).
+        if (y < bottom) {
+          const hit = root.elementFromPoint(x - sx, y - sy);
+          if (hit && !el.contains(hit) && !hit.contains(el)) { covered = true; continue; }
+        }
         const c = A[i] << 16 | A[i + 1] << 8 | A[i + 2];
         found.set(c, (found.get(c) || 0) + 1);
       }
     }
-    return found;
+    return covered && !found.size ? null : found;
   }
   const inks = []; // { el, s, fg, rects, op, text }
   for (const b of blocks) {
@@ -461,7 +470,8 @@ async (opts) => {
       const fg = over({ ...ink, a: ink.a * op }, bg);
       return { fg, bg, cr: ratio(fg, bg) };
     };
-    const found = behind(rects, op);
+    const found = behind(el, rects, op);
+    if (!found) continue;
     const total = [...found.values()].reduce((a, n) => a + n, 0);
     let seen, mixed = false;
     if (total >= 8) {
@@ -521,6 +531,8 @@ async (opts) => {
   if (small12.length) add('warn', 'small-text', `12px보다 작은 글자가 ${small12.length}곳 있다.`, small12.slice(0, 4).map((b) => target(b.el)), { sizes: [...new Set(small12.map((b) => b.fs))] });
 
   // ---------- E: Hangul mid-word breaks, W: orphan heading line ----------
+  // Range.toString() includes intervening whitespace but omits <br>.
+  const hasBreak = (el) => [...el.querySelectorAll('br')].some((br) => range.intersectsNode(br) && br.getClientRects().length);
   let breakBudget = 25000, breaksFound = 0;
   const hangulHits = [];
   for (const b of blocks) {
@@ -534,7 +546,7 @@ async (opts) => {
       // lies between this node and the last one: a space there is a legal break
       if (prev && prevNode) {
         range.setStart(prevNode, prevNode.nodeValue.length); range.setEnd(n, 0);
-        if (/\s/.test(range.toString())) prev.space = true;
+        if (/\s/.test(range.toString()) || hasBreak(b.el)) prev.space = true;
       }
       prevNode = n;
       const t = n.nodeValue;
@@ -567,6 +579,38 @@ async (opts) => {
     const total = hangulHits.reduce((a, h) => a + h.n, 0);
     const wb = [...new Set(hangulHits.map((h) => h.wordBreak))].join('/');
     add('error', 'hangul-break', `한글 단어가 줄 끝에서 쪼개진다(${hangulHits.length}문단 ${total}곳, word-break: ${wb}). 예: ${hangulHits.slice(0, 3).map((h) => `"${h.sample}"`).join(', ')}.`, hangulHits.slice(0, 6).map((h) => target(h.el)), { paragraphs: hangulHits.length, breaks: total });
+  }
+
+  // ---------- info: one word left on a short final line ----------
+  function lastWord(b, last) {
+    // Walk back just to the previous line. A range retains spaces between
+    // inline elements, even when a standalone whitespace node was skipped.
+    const end = b.nodes.at(-1);
+    for (let j = b.nodes.length - 1; j >= 0; j--) {
+      const n = b.nodes[j];
+      for (let i = n.length - 1; i >= 0; i--) {
+        if (/\s/.test(n.data[i])) continue;
+        range.setStart(n, i); range.setEnd(n, i + 1);
+        const q = range.getClientRects()[0];
+        if (!q || q.top + q.height / 2 + scrollY >= last.y) continue;
+        range.setStart(n, i + 1); range.setEnd(end, end.length);
+        const word = /^\s+(\S+)\s*$/.exec(range.toString())?.[1];
+        if (word && WORD.test(word) && !hasBreak(b.el)) return word;
+        return;
+      }
+    }
+  }
+  const stragglers = [];
+  for (const b of blocks) {
+    if (b.faint || b.heading || b.lines.length < 2 || !b.el.matches('p, li')) continue;
+    const last = b.lines.at(-1);
+    if (last.r - last.x >= Math.max(...b.lines.map((l) => l.r - l.x)) * 0.25) continue;
+    const word = lastWord(b, last);
+    if (word) stragglers.push({ el: b.el, word });
+  }
+  if (stragglers.length) {
+    const examples = stragglers.slice(0, 6).map(({ word }) => `“${clip(word)}”`).join(', ');
+    add('info', 'straggler', `본문 마지막 줄에 단어 하나만 남는다(${stragglers.length}곳). ${examples}`, stragglers.map(({ el }) => target(el)), { count: stragglers.length });
   }
 
   // ---------- E: near-miss alignment (left/right edges), top edges in a row ----------
@@ -977,8 +1021,12 @@ async (opts) => {
     const q = el.getBoundingClientRect();
     if (q.width < 24 || q.height < 24) continue;
     if (!el.hasAttribute('alt')) noAlt.push(el);
-    if (el.naturalWidth > 0 && el.naturalHeight > 0 && S(el).objectFit === 'fill') {
-      const rn = el.naturalWidth / el.naturalHeight, rd = q.width / q.height;
+    const s = S(el);
+    if (el.naturalWidth > 0 && el.naturalHeight > 0 && s.objectFit === 'fill') {
+      const width = q.width - num(s.borderLeftWidth) - num(s.borderRightWidth) - num(s.paddingLeft) - num(s.paddingRight);
+      const height = q.height - num(s.borderTopWidth) - num(s.borderBottomWidth) - num(s.paddingTop) - num(s.paddingBottom);
+      if (width <= 0 || height <= 0) continue;
+      const rn = el.naturalWidth / el.naturalHeight, rd = width / height;
       if (Math.abs(rn / rd - 1) > 0.03) distorted.push({ el, rn, rd });
     }
   }
