@@ -1,5 +1,17 @@
 # Release history
 
+## 2026-12-31 · Short final lines and fewer false alarms in cat-design (v4.9.0)
+
+- When a paragraph or list item ends with a single word on a line less than
+  25% as wide as the longest line, `cat-design` groups these cases into one
+  note per screen. This includes Korean text.
+- Deliberate line breaks with `<br>` no longer count as split Korean words.
+  The checker no longer compares text hidden behind a banner with the
+  banner's background. It also excludes borders and padding when checking
+  whether an image looks stretched.
+- The report counts places where an overlay blocks the contrast check.
+  Even a faint overlay can turn a contrast error into an informational note.
+
 ## 2026-12-23 · Pixel contrast, load failures and stricter sharing (v4.8.0)
 
 - `cat-design` measures contrast against the pixels behind the text, so it
