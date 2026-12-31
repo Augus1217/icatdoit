@@ -404,8 +404,7 @@ async (opts) => {
   // opts.pixels holds two captures, one with every glyph transparent and one with every glyph
   // magenta. Where they differ a glyph is drawn, and the first capture is what lies behind it:
   // images, gradients, sibling layers and pseudo-elements included. Only pixels at least half
-  // magenta count, so text that is covered, dimmed by a popup's backdrop, clipped or below the
-  // capture has none and falls back to the CSS background.
+  // magenta count. A painted cover makes the underlying contrast unknown.
   const shots = opts.pixels && VSCALE === 1 ? await Promise.all(opts.pixels.map(async (png) => {
     const bytes = Uint8Array.from(atob(png), (c) => c.charCodeAt(0));
     const bmp = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
@@ -413,12 +412,32 @@ async (opts) => {
     g.drawImage(bmp, 0, 0);
     return g.getImageData(0, 0, bmp.width, bmp.height);
   })) : null;
+  const coverPaint = new Map();
+  function paintsOverText(layer) {
+    if (!coverPaint.has(layer)) {
+      const s = S(layer);
+      coverPaint.set(layer, opacity(layer) > 0 && (color(s.backgroundColor).a > 0 ||
+        s.backgroundImage !== 'none' || layer.matches('img, video, canvas, svg, iframe')));
+    }
+    return coverPaint.get(layer);
+  }
   function behind(el, rects, op) { // colors behind the glyphs in these rects -> pixel count
     const found = new Map();
     if (!shots) return found;
     const [bare, inked] = shots;
     const root = el.getRootNode(), sx = scrollX, sy = scrollY;
     const bottom = S(el).pointerEvents === 'none' ? 0 : sy + innerHeight;
+    function coveredAt(x, y) {
+      if (y >= bottom) return false;
+      const hit = root.elementFromPoint(x - sx, y - sy);
+      if (!hit || el.contains(hit) || hit.contains(el)) return false;
+      // A transparent hit area may be above either text or a painted banner.
+      for (const layer of root.elementsFromPoint(x - sx, y - sy)) {
+        if (el.contains(layer) || layer.contains(el)) break;
+        if (paintsOverText(layer)) return true;
+      }
+      return false;
+    }
     let covered = false;
     for (const q of rects) {
       const x0 = Math.max(0, Math.floor(q.x)), x1 = Math.min(bare.width, Math.ceil(q.r));
@@ -433,15 +452,14 @@ async (opts) => {
         if (gap <= 8 || left > gap / 2) continue;
         // Both layers' glyphs turn magenta. Keep only the visible run's pixels
         // where hit testing is available (the capture extends below the viewport).
-        if (y < bottom) {
-          const hit = root.elementFromPoint(x - sx, y - sy);
-          if (hit && !el.contains(hit) && !hit.contains(el)) { covered = true; continue; }
-        }
+        if (coveredAt(x, y)) { covered = true; continue; }
         const c = A[i] << 16 | A[i + 1] << 8 | A[i + 2];
         found.set(c, (found.get(c) || 0) + 1);
       }
     }
-    return covered && !found.size ? null : found;
+    // A blank cover contributes no magenta pixels to test above.
+    if (!found.size && (covered || rects.every(q => coveredAt((q.x + q.r) / 2, (q.y + q.b) / 2)))) return null;
+    return found;
   }
   const inks = []; // { el, s, fg, rects, op, text }
   for (const b of blocks) {
@@ -471,7 +489,7 @@ async (opts) => {
       return { fg, bg, cr: ratio(fg, bg) };
     };
     const found = behind(el, rects, op);
-    if (!found) continue;
+    if (!found) { unknownBg++; continue; }
     const total = [...found.values()].reduce((a, n) => a + n, 0);
     let seen, mixed = false;
     if (total >= 8) {
@@ -494,7 +512,7 @@ async (opts) => {
     if (!g.els.has(el)) g.els.set(el, text);
   }
   for (const g of contrastGroups.values()) add('error', 'contrast', `글자색 ${hex(g.fg)} / ${g.mixed ? '고르지 않은 배경(그림·그라데이션 등)' : `배경 ${hex(g.bg)}`} 대비가 ${g.cr.toFixed(2)}:1이라 기준 ${g.need}:1보다 낮다(${g.els.size}곳).`, [...g.els].slice(0, 4).map(([e, text]) => ({ ...target(e), ...(text ? { text } : {}) })), { count: g.els.size });
-  if (unknownBg) add('info', 'contrast-unmeasured', `배경이 그림이나 그라데이션이라 대비를 확정하지 못한 글자가 ${unknownBg}곳이다. 눈으로 확인한다.`, [], { count: unknownBg });
+  if (unknownBg) add('info', 'contrast-unmeasured', `글자가 가려졌거나 배경이 고르지 않아 대비를 확정하지 못한 곳이 ${unknownBg}곳이다.`, [], { count: unknownBg });
 
   // ---------- E/W: tap targets, tiny text ----------
   // The finger hits the control or any of its descendants, so a small label button

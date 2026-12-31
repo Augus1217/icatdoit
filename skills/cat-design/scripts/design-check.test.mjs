@@ -136,6 +136,16 @@ try {
     assert.match(matches('straggler')[0].hint, /text-wrap: pretty/);
   });
 
+  const layers = await run([path.join(FIX, 'contrast-layers.html'), '--out', out, '--widths', '375', '--no-sheet']);
+  const layerFindings = layers.results[0].pages[0].findings;
+  check('transparent hit areas preserve contrast on solid and photographic backgrounds', () => {
+    const hits = layerFindings.filter((f) => f.rule === 'contrast').flatMap((f) => f.targets.map((t) => t.sel));
+    assert.deepEqual(hits.sort(), ['p#light', 'p#link', 'span#picker']);
+  });
+  check('a painted cover with or without its own text counts as unmeasured under a clear layer', () => {
+    assert.deepEqual(layerFindings.filter((f) => f.rule === 'contrast-unmeasured').map((f) => [f.level, f.data.count]), [['info', 2]]);
+  });
+
   const painted = await run([path.join(FIX, 'painted.html'), '--out', out, '--widths', '375', '--no-sheet']);
   check('contrast is measured against the pixels behind the glyphs, per inline color and for placeholders', () => {
     const hit = painted.results[0].pages[0].findings.filter((f) => f.rule === 'contrast').flatMap((f) => f.targets.map((t) => t.sel.split('#').pop()));
