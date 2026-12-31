@@ -10,7 +10,7 @@ Orca와 Paseo에서 디자인·조사·기획·글쓰기·파일 공유를 돕�
 
 ![project: skill pack](https://img.shields.io/badge/project-skill%20pack-a78bfa?style=flat-square) ![runtimes: Orca and Paseo](https://img.shields.io/badge/runtimes-Orca%20and%20Paseo-a78bfa?style=flat-square) [![License](https://img.shields.io/badge/license-MIT-a78bfa?style=flat-square)](LICENSE)
 
-[설치](#설치) · [스킬](#들어있는-스킬) · [검증](#검증-상태)
+[쓰는 법](#쓰는-법) · [설치](#설치) · [스킬](#들어있는-스킬) · [검증](#검증-상태)
 
 [![CI](https://github.com/wilgon456/Paseobility/actions/workflows/ci.yml/badge.svg)](https://github.com/wilgon456/Paseobility/actions/workflows/ci.yml)
 
@@ -24,6 +24,26 @@ icatdoit(옛 이름 Paseobility)는 Orca와 Paseo의 에이전트가 쓰는 슬�
 모음입니다. Orca, Paseo, Codex, Claude Code가 `~/.agents/skills`(Claude Code는
 `~/.claude/skills`)에서 스킬을 읽습니다. **현재 패키지: v4.9.0.** Paseo 지원은
 0.19.1에서 동결했습니다.
+
+## 쓰는 법
+
+명령 하나면 됩니다. `/cat-mode` 뒤에 원하는 것을 평소 쓰는 말로 적으세요. 일의
+종류나 다른 스킬 이름은 몰라도 됩니다.
+
+```text
+/cat-mode 휴대폰에서 저장 버튼을 눌러도 아무 일이 없어.
+```
+
+Codex에서는 `$cat-mode`로 부릅니다. 부탁을 어떻게 알아들었는지와 끝나면 무엇이
+달라지는지를 답의 첫머리에 쉬운 말로 적습니다. 종류를 되묻지 않고 시작하며, 작은
+수정은 곧바로 합니다. 고친 뒤에는 무엇으로 확인했는지 명령과 실제 결과를 마지막에
+보고합니다. 질문만 하거나 계획만 부탁하면 코드는 고치지 않습니다.
+
+```text
+/cat-mode 이 앱을 써 본 사람들은 뭐라고 해?
+/cat-mode 로그인 방식을 바꾸려고 해. 일단 계획만 세워줘.
+/cat-mode 금요일 점검 안내문 써줘.
+```
 
 ## 설치
 
@@ -80,7 +100,8 @@ cd icatdoit
 
 ## 들어있는 스킬
 
-주로 쓰는 스킬은 셋입니다.
+디자인, 조사, 기획, 글쓰기 스킬은 `/cat-mode`가 알아서 엽니다. 이름을 불러 직접 쓸
+수도 있습니다. 주로 쓰는 스킬은 셋입니다.
 
 ### `/cat-design` — 화면 만들기와 검토
 
@@ -139,17 +160,17 @@ LeaderboardCoup 공격은 예전 검사기가 건너뛰던 폴더에 로더를 �
 
 | 스킬 | 쓰임 |
 | --- | --- |
-| `/cat-god` | 명시 호출 작업 모드: 완료 기준을 검사 명령으로, 실제 출력으로 증거 보고 |
+| `/cat-mode` | [쓰는 법](#쓰는-법)에 나온 명령. 일에 맞는 방식을 고르고, 완료 기준을 검사 명령으로 정해 실제 출력으로 보고 |
 | `/cat-plan` | 기획: 사용자가 정할 것만 추천 답과 함께 묻고, 현재 상태, 선택지, 검증 가능한 기준, 위험을 담은 기획서 하나를 씀 |
 | `/cat-write` | 남에게 보일 문서 작성: 근거를 추적하고, 한국어는 `humanize-korean`, 영어는 Humanizer의 고정한 규칙으로 다듬음 |
 
-`cat-god`는 이름을 불렀을 때만 동작합니다. 이 모음에 무엇을
+`cat-mode`는 이름을 불렀을 때만 동작합니다. 이 모음에 무엇을
 넣는지, v4.0.0에서 스킬 9개를 왜 뺐는지는 [docs/scope.ko.md](docs/scope.ko.md)에
 있습니다.
 
 ## Orca에서 쓰기
 
-Orca 에이전트도 같은 `~/.agents/skills` 폴더를 읽습니다. Orca 안에서 `cat-god`은
+Orca 에이전트도 같은 `~/.agents/skills` 폴더를 읽습니다. Orca 안에서 `cat-mode`는
 독립 검토 워커를 Orca `orchestration`으로 띄웁니다.
 
 `node scripts/orca-contract-check.mjs`는 스킬이 쓰는 Orca 명령·옵션·내장 스킬
@@ -160,8 +181,14 @@ Orca 에이전트도 같은 `~/.agents/skills` 폴더를 읽습니다. Orca 안�
 `cat-design`이 본문 끝줄을 검사합니다. 잘못 표시하던 오류 세 가지도 고쳤습니다.
 자세한 내용은 [v4.9.0 변경 기록](docs/release-history.ko.md)을 참고하세요.
 
+**`cat-god`에서.** `cat-mode`가 `cat-god`을 대신합니다. 이제 `/cat-mode`로
+부르세요. 설치 스크립트를 다시 실행하면 옛 설치본을 백업 폴더로 옮깁니다.
+`--with-claude`를 붙이면 설치 스크립트가 만든 Claude 링크도 지웁니다.
+`npx skills`로 설치했다면 `npx skills add wilgon456/icatdoit`를 다시 실행하고 옛
+`cat-god` 폴더를 지우세요.
+
 **v3.x에서 v4.x로.** 스킬 이름이 `ps-<이름>`에서 `cat-<이름>`으로
-바뀌었습니다(`/ps-god`은 이제 `/cat-god`). 직접 써 둔 프롬프트나 설정의 옛 이름은
+바뀌었습니다(`/ps-god`은 이제 `/cat-mode`). 직접 써 둔 프롬프트나 설정의 옛 이름은
 새 이름으로 바꾸세요. `ps`, `ps-agent-cleanup`, `ps-browser`, `ps-cua`,
 `ps-multi`, `ps-orchestration`, `ps-project`, `ps-spyware-check`, `ps-toss`는
 뺐습니다. 설치 스크립트를 다시 실행하면 뺀 스킬의 설치본과, 설치하는 스킬의 옛
@@ -174,7 +201,7 @@ Orca 에이전트도 같은 `~/.agents/skills` 폴더를 읽습니다. Orca 안�
 **v2.x에서.** v3.0.0에서 스킬 이름이 `paseo-<이름>`에서 `ps-<이름>`으로
 바뀌었습니다. 설치 스크립트를 `--migrate-skills`(PowerShell: `-MigrateSkills`)로
 한 번 실행해 옛 폴더를 백업으로 옮기고, 직접 써 둔 프롬프트나 설정의 스킬 이름도
-바꾸세요(`/paseo-god`은 이제 `/cat-god`).
+바꾸세요(`/paseo-god`은 이제 `/cat-mode`).
 
 ## 요구사항
 

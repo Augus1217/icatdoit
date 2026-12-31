@@ -1,17 +1,16 @@
 ---
-name: cat-god
+name: cat-mode
 description: >-
-  Use only for an explicit /cat-god or 갓모드 (God mode) request. Carry one
-  bounded task to completion against observable criteria, each checked by a
-  command, and report the actual commands and output as evidence. Ordinary
-  coding, planning and session resumption do not trigger it.
+  Say what you want in your own words. Picks the way to work and proves the
+  result with check commands. Use only for an explicit /cat-mode, $cat-mode or
+  캣모드 (cat mode) request, not ordinary coding, planning or session resumption.
 disable-model-invocation: true
 hooks:
   Stop:
     - hooks:
         - type: prompt
           prompt: |
-            A /cat-god task is open in this session. From the hook input and
+            A /cat-mode task is open in this session. From the hook input and
             the conversation, judge whether this turn may end.
             $ARGUMENTS
 
@@ -36,20 +35,35 @@ hooks:
             sentence.
 ---
 
-# cat-god
+# cat-mode
+
+## 1. Pick the way to work
 
 Do one bounded task yourself within the user's permissions and project rules.
+Before using any tool, say what you understood and what will be different when
+done, in the user's language and plain words, without skill, file or playbook
+names. If several meanings fit, take one that loses nothing and name it now and
+in the final message. Take the first row that fits each result; never ask which.
 
-## 1. Goal and scope
+| The user wants | Open |
+| --- | --- |
+| Something small: the request already settles the exact edit or lookup | nothing, do it now |
+| Only an answer: how, why, which one, what people say | [cat-research](../cat-research/SKILL.md) |
+| Only a plan, or help deciding before work starts | [cat-plan](../cat-plan/SKILL.md) |
+| A screen built, restyled or reviewed | [cat-design](../cat-design/SKILL.md) |
+| Text for other people to read | [cat-write](../cat-write/SKILL.md) |
+| Something broken to work, even if they only report it | [bug fix](playbooks/bug-fix.md) |
+| Something that is not possible yet | [new feature](playbooks/feature.md) |
+| Cleaner structure, same behavior | [refactoring](playbooks/refactoring.md) |
+| The same result, faster | [performance](playbooks/performance.md) |
 
-State the goal and what is in and out of scope in a few lines. Keep literal
-names, paths, formats and counts from the request. Infer routine details; ask
-only when missing information blocks the work.
+Deliver only what was asked: an answer or a plan changes no code. If no row or
+file fits, use another installed skill or this page. Keep literal names, paths,
+formats and counts. Infer the rest; ask only when missing information blocks you.
 
 ## 2. Observable completion criteria
 
-Before changing anything, write each criterion as one check command and the
-result it must produce:
+Before the first edit, set each criterion as a check command and expected result:
 
 ```text
 - [ ] <criterion> — `<command>` → <expected output or exit status>
@@ -87,10 +101,10 @@ not ask for.
 
 ## 4. Report with evidence
 
-For each criterion, cite the command and actual output or the observation on
-the requested surface. Name failures and unverified evidence, including any
-earlier state or environment you could not observe. Call a task complete
-only when its required criteria are proven.
+In the final report, cite each criterion's command and actual output or the
+observation on the requested surface. Name failures and unverified evidence,
+including any earlier state or environment you could not observe. Call a task
+complete only when its required criteria are proven.
 
 ## Only when needed
 

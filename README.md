@@ -10,7 +10,7 @@ Reusable skills for design, research, planning, writing and file sharing in Orca
 
 ![project: skill pack](https://img.shields.io/badge/project-skill%20pack-a78bfa?style=flat-square) ![runtimes: Orca and Paseo](https://img.shields.io/badge/runtimes-Orca%20and%20Paseo-a78bfa?style=flat-square) [![License](https://img.shields.io/badge/license-MIT-a78bfa?style=flat-square)](LICENSE)
 
-[Install](#install) · [Skills](#included-skills) · [Verification](#verification-status)
+[Use](#use) · [Install](#install) · [Skills](#included-skills) · [Verification](#verification-status)
 
 [![CI](https://github.com/wilgon456/Paseobility/actions/workflows/ci.yml/badge.svg)](https://github.com/wilgon456/Paseobility/actions/workflows/ci.yml)
 
@@ -24,6 +24,27 @@ icatdoit (formerly Paseobility) is a set of slash skills for agents in Orca and
 Paseo. Orca, Paseo, Codex and Claude Code read the skills from
 `~/.agents/skills` (Claude Code from `~/.claude/skills`). **Current package:
 v4.9.0.** Paseo support is frozen at 0.19.1.
+
+## Use
+
+One command is enough. Type `/cat-mode` and say what you want in your own
+words. You don't need to know the kind of work or any other skill name.
+
+```text
+/cat-mode The save button does nothing on my phone.
+```
+
+In Codex, type `$cat-mode` instead. The reply opens with how it understood your
+request and what will be different when it is done, in plain words. It starts
+without asking what kind of work it is, and small changes are made right away.
+After a change, the final report lists each check with its command and actual
+result. If you ask only for an answer or a plan, it changes no code.
+
+```text
+/cat-mode What do people who use this app say about it?
+/cat-mode We want to change how login works. Just the plan for now.
+/cat-mode Write the notice for Friday's maintenance.
+```
 
 ## Install
 
@@ -82,7 +103,8 @@ It follows [AGENTS.md](AGENTS.md) (Codex, Orca, Paseo) or [CLAUDE.md](CLAUDE.md)
 
 ## Included skills
 
-Three skills do most of the work:
+`/cat-mode` opens the design, research, planning and writing skills for you. You
+can also call any skill by name. Three do most of the work:
 
 ### `/cat-design` — build and review interfaces
 
@@ -143,17 +165,17 @@ candidate. A pass does not prove safety.
 
 | Skill | Use |
 | --- | --- |
-| `/cat-god` | Explicit task mode: completion criteria as check commands, evidence from their actual output |
+| `/cat-mode` | The command from [Use](#use). Picks the way to work, sets completion criteria as check commands and reports their actual output |
 | `/cat-plan` | Asks the decisions only you can make, each with a recommended answer, then writes one plan with current state, options, testable criteria and risks |
 | `/cat-write` | Reader-facing documents with source tracing; drafts follow pinned style rules, `humanize-korean` for Korean and Humanizer for English |
 
-`cat-god` runs only when called by name. What belongs in
+`cat-mode` runs only when called by name. What belongs in
 this set, and why nine skills were removed in v4.0.0, is in
 [docs/scope.md](docs/scope.md).
 
 ## Use with Orca
 
-Orca agents read the same `~/.agents/skills` directory. Inside Orca, `cat-god`
+Orca agents read the same `~/.agents/skills` directory. Inside Orca, `cat-mode`
 uses Orca `orchestration` for independent review workers.
 
 `node scripts/orca-contract-check.mjs` checks the Orca commands, flags and
@@ -165,8 +187,14 @@ bundled skill names that the skills reference against the installed Orca CLI;
 The [v4.9.0 release notes](docs/release-history.md) explain how `cat-design`
 flags short final lines and which false alarms it fixes.
 
+**From `cat-god`.** `cat-mode` replaces `cat-god`; call `/cat-mode` instead.
+Running either installer again moves the old copy to the backup directory. With
+`--with-claude` it also deletes the Claude link it created. If you installed
+with `npx skills`, run `npx skills add wilgon456/icatdoit` again and delete the
+old `cat-god` folder.
+
 **From v3.x to v4.x.** Skills were renamed from `ps-<name>` to `cat-<name>`
-(`/ps-god` is now `/cat-god`); change the old names in your own prompts and
+(`/ps-god` is now `/cat-mode`); change the old names in your own prompts and
 settings. `ps`, `ps-agent-cleanup`, `ps-browser`, `ps-cua`, `ps-multi`,
 `ps-orchestration`, `ps-project`, `ps-spyware-check` and `ps-toss` were
 removed. Running either installer again moves the removed skills' copies and
@@ -180,7 +208,7 @@ delete the old `ps-<name>` folders.
 **From v2.x.** Skills were renamed from `paseo-<name>` to `ps-<name>` in
 v3.0.0. Run the installer once with `--migrate-skills` (PowerShell:
 `-MigrateSkills`) to move the old folders to backup, then rename the skills you
-mention in your own prompts or settings (`/paseo-god` is now `/cat-god`).
+mention in your own prompts or settings (`/paseo-god` is now `/cat-mode`).
 
 ## Requirements
 
